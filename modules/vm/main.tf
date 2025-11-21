@@ -37,16 +37,18 @@ resource "azurerm_linux_virtual_machine" "vm" {
 
 # Public IP for Windows VM (optional; needed to RDP from internet)
 resource "azurerm_public_ip" "win_vm_pip" {
-  name                = "${var.name}-win-pip"
+  count               = var.win_vm_count
+  name                = "${var.name}-win-${count.index}-pip"
   location            = var.location
   resource_group_name = var.resource_group_name
-  sku = "Standard"
+  sku                 = "Standard"
   allocation_method   = "Static"
 }
 
 # NIC for Windows VM
 resource "azurerm_network_interface" "win_nic" {
-  name                = "${var.name}-win-nic"
+  count               = var.win_vm_count
+  name                = "${var.name}-win-${count.index}-nic"
   location            = var.location
   resource_group_name = var.resource_group_name
 
@@ -54,17 +56,22 @@ resource "azurerm_network_interface" "win_nic" {
     name                          = "internal"
     subnet_id                     = var.subnet_id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = azurerm_public_ip.win_vm_pip.id
+    public_ip_address_id          = azurerm_public_ip.win_vm_pip[count.index].id
   }
 }
 
 # Windows VM
 resource "azurerm_windows_virtual_machine" "win_vm" {
-  name                  = "${var.name}-win"
-  resource_group_name   = var.resource_group_name
-  location              = var.location
-  size                  = var.vm_size
-  network_interface_ids = [azurerm_network_interface.win_nic.id]
+  count = var.win_vm_count
+
+  name                = "${var.name}-win-${count.index}"
+  resource_group_name = var.resource_group_name
+  location            = var.location
+  size                = var.vm_size
+
+  network_interface_ids = [
+    azurerm_network_interface.win_nic[count.index].id
+  ]
 
   admin_username = var.admin_username
   admin_password = var.admin_password
@@ -72,17 +79,16 @@ resource "azurerm_windows_virtual_machine" "win_vm" {
   os_disk {
     caching              = "ReadWrite"
     storage_account_type = "Standard_LRS"
-    name                 = "${var.name}-win-osdisk"
+    name                 = "${var.name}-win-osdisk-${count.index}"
   }
 
   source_image_reference {
     publisher = "MicrosoftWindowsServer"
     offer     = "WindowsServer"
-    sku       = "2019-Datacenter"   # or "2022-datacenter"
+    sku       = "2019-Datacenter"
     version   = "latest"
   }
 
-  # optional, set timezone for Windows
   timezone = "India Standard Time"
 
   tags = {

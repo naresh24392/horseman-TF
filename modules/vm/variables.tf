@@ -28,3 +28,8 @@ variable "admin_password" {
   type        = string
   sensitive   = true
 }
+
+variable "win_vm_count" {
+  type    = number
+  default = 2   # change to 2, 3, etc.
+}
