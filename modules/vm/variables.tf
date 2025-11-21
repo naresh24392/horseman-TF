@@ -33,3 +33,8 @@ variable "win_vm_count" {
   type    = number
   default = 2   # change to 2, 3, etc.
 }
+
+variable "allowed_rdp_cidr" {
+  description = "CIDR allowed for RDP to Windows VMs"
+  type        = string
+}

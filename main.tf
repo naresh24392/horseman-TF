@@ -23,6 +23,7 @@ module "vm" {
   admin_username      = var.vm_admin_username
   admin_password      = var.vm_admin_password
   vm_size             = "Standard_B1s"
+  allowed_rdp_cidr    = var.allowed_rdp_cidr
 }
 
 terraform {

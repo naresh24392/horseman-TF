@@ -22,3 +22,8 @@ variable "alert_email" {
   type    = string
   default = "narescs24@gmail.com"
 }
+
+variable "allowed_rdp_cidr" {
+  description = "CIDR allowed for RDP to Windows VMs"
+  type        = string
+}
